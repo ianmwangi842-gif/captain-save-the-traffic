@@ -1,0 +1,27 @@
+
+apiVersion: batch/v1
+kind: CronJob
+
+metadata:
+  name: traffic-simulation-cronjob
+
+spec:
+  schedule: "*/5 * * * *"
+
+  concurrencyPolicy: Forbid
+
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+
+      template:
+        spec:
+          restartPolicy: Never
+
+          containers:
+            - name: traffic-simulation
+              image: captain-save-the-traffic:latest
+              imagePullPolicy: IfNotPresent
+
+              command: ["./traffic"]
+              args: ["adaptive", "rain", "42"]

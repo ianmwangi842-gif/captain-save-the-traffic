@@ -1,1 +1,13 @@
+
+# Compiled programs
+traffic
 traffic.exe
+
+# Temporary test files
+test_output.txt
+server.log
+web_response.json
+
+# Python generated files
+__pycache__/
+*.pyc

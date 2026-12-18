@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captain Save the Traffic</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #38bdf8;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #cbd5e1;
+        }
+
+        .panel {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 7px;
+        }
+
+        select, input, button {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 22px;
+            background: #0284c7;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        pre {
+            background: #0f172a;
+            padding: 18px;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            overflow-x: auto;
+            min-height: 100px;
+        }
+
+        .status {
+            color: #38bdf8;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>Captain Save the Traffic</h1>
+
+        <p class="subtitle">
+            Smart Four-Way Traffic Intersection Simulation
+        </p>
+
+        <div class="panel">
+
+            <h2>Simulation Controls</h2>
+
+            <label for="mode">Traffic Control Mode</label>
+            <select id="mode">
+                <option value="fixed">Fixed</option>
+                <option value="adaptive">Adaptive</option>
+            </select>
+
+            <label for="weather">Weather Conditions</label>
+            <select id="weather">
+                <option value="normal">Normal</option>
+                <option value="rain">Rain</option>
+                <option value="heavy_rain">Heavy Rain</option>
+            </select>
+
+            <label for="seed">Random Seed</label>
+            <input type="number" id="seed" value="42" min="0">
+
+            <button onclick="runSimulation()">
+                Run Simulation
+            </button>
+
+            <p class="status" id="status">
+                Ready to start.
+            </p>
+
+        </div>
+
+        <div class="panel">
+            <h2>Simulation Results</h2>
+            <pre id="results">Your simulation results will appear here.</pre>
+        </div>
+
+    </div>
+
+    <script>
+        async function runSimulation() {
+            const mode = document.getElementById("mode").value;
+            const weather = document.getElementById("weather").value;
+            const seed = document.getElementById("seed").value;
+
+            const status = document.getElementById("status");
+            const results = document.getElementById("results");
+
+            if (seed === "" || Number(seed) < 0 ||
+                !Number.isSafeInteger(Number(seed))) {
+                status.textContent = "Please enter a valid non-negative seed.";
+                return;
+            }
+
+            status.textContent = "Running simulation...";
+            results.textContent = "";
+
+            try {
+                const response = await fetch(
+                    `/simulate?mode=${mode}&weather=${weather}&seed=${seed}`
+                );
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || "Simulation failed.");
+                }
+
+                status.textContent = "Simulation completed successfully!";
+                results.textContent = data.output;
+
+            } catch (error) {
+                status.textContent = "Unable to run simulation.";
+                results.textContent = error.message;
+            }
+        }
+    </script>
+</body>
+</html>

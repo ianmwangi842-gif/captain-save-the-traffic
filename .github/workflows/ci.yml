@@ -1,5 +1,5 @@
 
-name: C Traffic Simulation CI
+name: Captain Save the Traffic CI
 
 on:
   push:
@@ -8,18 +8,26 @@ on:
     branches: [master]
 
 jobs:
-  build-and-test:
+  build-test:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install GCC
-        run: sudo apt-get update && sudo apt-get install -y gcc
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc python3 curl
 
       - name: Compile C program
         run: gcc -Wall -Wextra -std=c11 main.c -o traffic
 
-      - name: Run automated tests
+      - name: Run C tests
         run: bash test.sh
+
+      - name: Run website tests
+        run: bash test-web.sh
+
+      - name: Build Docker image
+        run: docker build -t captain-save-the-traffic .
